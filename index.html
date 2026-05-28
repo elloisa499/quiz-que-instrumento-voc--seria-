@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Que Instrumento Você Seria?</title>
+    
+    <!-- Este é o Favicon (o ícone que aparece na aba do navegador). Usamos um emoji de nota musical! -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎵</text></svg>">
+
+    <!-- Importando uma fonte bonita e moderna do Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <!-- Aqui começa o nosso CSS (Estilo visual da página) -->
+    <style>
+        /* Variáveis de cores: Você pode mudar os códigos HEX abaixo para alterar as cores do site! */
+        :root {
+            --cor-fundo: #f0fdf4; /* Verde bem clarinho para o fundo */
+            --cor-principal: #16a34a; /* Verde principal para botões */
+            --cor-secundaria: #15803d; /* Verde escuro para quando passar o mouse */
+            --cor-texto: #1f2937; /* Cinza escuro para o texto ler melhor */
+            --cor-cartao: #ffffff; /* Fundo branco para o quiz */
+        }
+
+        /* Configurações gerais da página */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* O "cartão" branco onde o quiz fica dentro */
+        .container-quiz {
+            background-color: var(--cor-cartao);
+            max-width: 600px;
+            width: 100%;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); /* Sombra suave */
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--cor-principal);
+            font-size: 1.8rem;
+            margin-top: 0;
+        }
+
+        /* Estilo da pergunta atual */
+        #texto-pergunta {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        /* Container dos botões de resposta */
+        .opcoes {
+            display: flex;
+            flex-direction: column;
+            gap: 15px; /* Espaço entre os botões */
+        }
+
+        /* Estilo dos botões de resposta */
+        .botao-opcao {
+            background-color: white;
+            color: var(--cor-principal);
+            border: 2px solid var(--cor-principal);
+            border-radius: 12px;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease; /* Animação suave ao passar o mouse */
+        }
+
+        /* O que acontece quando o mouse passa por cima do botão */
+        .botao-opcao:hover {
+            background-color: var(--cor-principal);
+            color: white;
+            transform: translateY(-2px); /* Botão sobe um pouquinho */
+        }
+
+        /* Estilo da tela de resultado (escondida no começo) */
+        #tela-resultado {
+            display: none; /* Escondido por padrão */
+        }
+
+        .emoji-instrumento {
+            font-size: 5rem;
+            margin: 10px 0;
+        }
+
+        .nome-instrumento {
+            font-size: 2rem;
+            color: var(--cor-principal);
+            margin: 10px 0;
+        }
+
+        .descricao-instrumento {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            margin-bottom: 30px;
+        }
+
+        /* Botão de reiniciar o quiz */
+        .botao-reiniciar {
+            background-color: var(--cor-principal);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .botao-reiniciar:hover {
+            background-color: var(--cor-secundaria);
+        }
+
+        /* Barra de progresso */
+        .progresso {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Estrutura visual (HTML) -->
+    <div class="container-quiz">
+        
+        <!-- Tela das Perguntas -->
+        <div id="tela-perguntas">
+            <h1>🎵 Que Instrumento Você Seria?</h1>
+            <div class="progresso" id="indicador-progresso">Pergunta 1 de 5</div>
+            
+            <div id="texto-pergunta">Carregando pergunta...</div>
+            
+            <!-- Os botões serão criados aqui pelo JavaScript -->
+            <div class="opcoes" id="container-opcoes"></div>
+        </div>
+
+        <!-- Tela do Resultado (Aparece só no final) -->
+        <div id="tela-resultado">
+            <h1>Seu instrumento é...</h1>
+            <div class="emoji-instrumento" id="resultado-emoji">🎻</div>
+            <h2 class="nome-instrumento" id="resultado-nome">Violino</h2>
+            <p class="descricao-instrumento" id="resultado-descricao">Sua descrição vai aqui.</p>
+            <button class="botao-reiniciar" onclick="reiniciarQuiz()">Refazer o Quiz 🔄</button>
+        </div>
+
+    </div>
+
+    <!-- Aqui começa a nossa Lógica (JavaScript) -->
+    <script>
+        /* * 1. DEFINIÇÃO DAS PERGUNTAS E RESPOSTAS
+         * Você pode editar os textos aqui para criar novas perguntas!
+         * Cada opção soma pontos para um instrumento específico (violino, flauta, trompete ou timpano).
+         */
+        const perguntas = [
+            {
+                pergunta: "1. Como você prefere trabalhar em grupo?",
+                opcoes: [
+                    { texto: "Gosto de liderar e guiar a melodia da equipe.", instrumento: "violino" },
+                    { texto: "Gosto de trazer ideias leves e criativas.", instrumento: "flauta" },
+                    { texto: "Gosto de chamar a atenção e dar energia ao grupo.", instrumento: "trompete" },
+                    { texto: "Gosto de ser a base sólida que mantém o ritmo de todos.", instrumento: "timpano" }
+                ]
+            },
+            {
+                pergunta: "2. Qual dessas palavras melhor descreve a sua personalidade?",
+                opcoes: [
+                    { texto: "Elegante e Focado", instrumento: "violino" },
+                    { texto: "Ágil e Doce", instrumento: "flauta" },
+                    { texto: "Extrovertido e Confiante", instrumento: "trompete" },
+                    { texto: "Forte e Marcante", instrumento: "timpano" }
+                ]
+            },
+            {
+                pergunta: "3. O que você gosta de fazer no seu tempo livre?",
+                opcoes: [
+                    { texto: "Estudar algo novo com muita dedicação.", instrumento: "violino" },
+                    { texto: "Caminhar ao ar livre ou curtir a natureza.", instrumento: "flauta" },
+                    { texto: "Ir a festas e lugares com muita gente.", instrumento: "trompete" },
+                    { texto: "Praticar esportes intensos ou atividades físicas.", instrumento: "timpano" }
+                ]
+            },
+            {
+                pergunta: "4. Qual é o seu estilo musical favorito?",
+                opcoes: [
+                    { texto: "Música clássica ou instrumental tradicional.", instrumento: "violino" },
+                    { texto: "Música suave, ambiente ou folk.", instrumento: "flauta" },
+                    { texto: "Jazz animado, marchas ou música pop bem alta.", instrumento: "trompete" },
+                    { texto: "Rock, música com muita batida ou percussão.", instrumento: "timpano" }
+                ]
+            },
+            {
+                pergunta: "5. Como você se sente ao falar em público?",
+                opcoes: [
+                    { texto: "Falo com postura e clareza, sou o centro das atenções.", instrumento: "violino" },
+                    { texto: "Sou um pouco tímido, prefiro falar de forma suave.", instrumento: "flauta" },
+                    { texto: "Adoro! Falo alto e com bastante entusiasmo.", instrumento: "trompete" },
+                    { texto: "Falo de forma direta, rítmica e com muita convicção.", instrumento: "timpano" }
+                ]
+            }
+        ];
+
+        /* * 2. DEFINIÇÃO DOS RESULTADOS (INSTRUMENTOS)
+         * Aqui estão os textos e emojis que aparecem no final.
+         */
+        const resultadosInstrumentos = {
+            violino: {
+                nome: "Violino",
+                emoji: "🎻",
+                descricao: "Você é elegante, focado e tem alma de líder! Assim como o violino, você geralmente assume a melodia principal da vida, trabalhando com muita dedicação e precisão."
+            },
+            flauta: {
+                nome: "Flauta Transversal",
+                emoji: "🌬️",
+                descricao: "Você é ágil, doce e adora a leveza da vida! Assim como a flauta, sua presença traz brilho, harmonia e um toque de magia por onde passa."
+            },
+            trompete: {
+                nome: "Trompete",
+                emoji: "🎺",
+                descricao: "Você é cheio de energia, extrovertido e não tem medo de brilhar! O trompete anuncia coisas grandes, e você também tem uma personalidade forte que é impossível de ignorar."
+            },
+            timpano: {
+                nome: "Tímpano",
+                emoji: "🥁",
+                descricao: "Você é a base de tudo, tem um ritmo forte e marca presença! O tímpano dá peso e emoção à orquestra; sem a sua estabilidade, as coisas sairiam do ritmo."
+            }
+        };
+
+        /* 3. VARIÁVEIS DE CONTROLE DO JOGO */
+        let indicePerguntaAtual = 0;
+        
+        // Esta variável guarda os pontos de cada instrumento
+        let pontuacao = {
+            violino: 0,
+            flauta: 0,
+            trompete: 0,
+            timpano: 0
+        };
+
+        /* 4. FUNÇÕES DO APLICATIVO */
+
+        // Função para mostrar a pergunta na tela
+        function carregarPergunta() {
+            const perguntaAtual = perguntas[indicePerguntaAtual];
+            
+            // Atualiza o texto da pergunta e o progresso
+            document.getElementById('texto-pergunta').innerText = perguntaAtual.pergunta;
+            document.getElementById('indicador-progresso').innerText = `Pergunta ${indicePerguntaAtual + 1} de ${perguntas.length}`;
+            
+            const containerOpcoes = document.getElementById('container-opcoes');
+            containerOpcoes.innerHTML = ''; // Limpa as opções anteriores
+
+            // Cria um botão para cada opção de resposta
+            perguntaAtual.opcoes.forEach(opcao => {
+                const botao = document.createElement('button');
+                botao.className = 'botao-opcao';
+                botao.innerText = opcao.texto;
+                
+                // Quando clicar no botão, ele registra a resposta
+                botao.onclick = () => registrarResposta(opcao.instrumento);
+                
+                containerOpcoes.appendChild(botao);
+            });
+        }
+
+        // Função chamada quando o usuário clica em uma opção
+        function registrarResposta(instrumentoEscolhido) {
+            // Adiciona 1 ponto para o instrumento correspondente à resposta
+            pontuacao[instrumentoEscolhido]++;
+            
+            // Vai para a próxima pergunta
+            indicePerguntaAtual++;
+            
+            // Verifica se o quiz acabou
+            if (indicePerguntaAtual < perguntas.length) {
+                carregarPergunta(); // Mostra a próxima
+            } else {
+                mostrarResultado(); // Mostra o resultado final
+            }
+        }
+
+        // Função para calcular quem ganhou e mostrar na tela
+        function mostrarResultado() {
+            // Esconde a tela de perguntas e mostra a de resultado
+            document.getElementById('tela-perguntas').style.display = 'none';
+            document.getElementById('tela-resultado').style.display = 'block';
+
+            // Descobre qual instrumento teve mais pontos
+            let instrumentoVencedor = '';
+            let maiorPontuacao = -1;
+
+            for (const instrumento in pontuacao) {
+                if (pontuacao[instrumento] > maiorPontuacao) {
+                    maiorPontuacao = pontuacao[instrumento];
+                    instrumentoVencedor = instrumento;
+                }
+            }
+
+            // Pega os dados do vencedor
+            const dadosVencedor = resultadosInstrumentos[instrumentoVencedor];
+
+            // Atualiza os textos na tela de resultado
+            document.getElementById('resultado-emoji').innerText = dadosVencedor.emoji;
+            document.getElementById('resultado-nome').innerText = dadosVencedor.nome;
+            document.getElementById('resultado-descricao').innerText = dadosVencedor.descricao;
+        }
+
+        // Função para recomeçar o jogo do zero
+        function reiniciarQuiz() {
+            indicePerguntaAtual = 0;
+            
+            // Zera a pontuação
+            pontuacao = { violino: 0, flauta: 0, trompete: 0, timpano: 0 };
+            
+            // Troca as telas novamente
+            document.getElementById('tela-resultado').style.display = 'none';
+            document.getElementById('tela-perguntas').style.display = 'block';
+            
+            // Carrega a primeira pergunta
+            carregarPergunta();
+        }
+
+        // INÍCIO DO PROGRAMA: Carrega a primeira pergunta assim que a página abre
+        carregarPergunta();
+
+    </script>
+</body>
+</html>
